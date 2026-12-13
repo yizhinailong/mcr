@@ -6,6 +6,9 @@
 
 import std;
 import mcr;
+import mcpplibs.mtest;
+
+using namespace mcpplibs::mtest;
 
 static_assert(!std::is_copy_constructible_v<mcr::curl::CurlHolder>);
 static_assert(!std::is_copy_assignable_v<mcr::curl::CurlHolder>);
@@ -251,7 +254,7 @@ namespace {
 
 } // namespace
 
-int main() {
+int mcr_test_main() {
     if (curl_global_init_mem(CURL_GLOBAL_DEFAULT, tracked_malloc, tracked_free, tracked_realloc, tracked_strdup, tracked_calloc) != CURLE_OK) {
         std::println("test_curlholder: curl global initialization failed");
         return 1;
@@ -274,3 +277,10 @@ int main() {
     std::println("test_curlholder: ok");
     return 0;
 }
+
+UTest test_curlholder{
+    "curlholder",
+    [] {
+        expect(eq(mcr_test_main(), 0));
+    }
+};

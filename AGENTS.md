@@ -38,7 +38,7 @@
   包括分区接口及其实现。请求记录 Parameter 和 Pair 保留在 mcr，
   与 `mcr::curl::CurlContainer<T>` 位于同一分区。
   保留 mcr:curlholder、mcr:curl_container、mcr:ssl_ctx 等分区名。
-- `tests/test_*.cpp`：独立测试程序，共用的本地 HTTP 测试设施位于 tests/fixtures/。
+- `tests/test_*.cpp`：mtest 测试程序，共用的本地 HTTP 测试设施位于 tests/fixtures/。
 - `example/`：使用独立 mcpp.toml 的请求示例及本地验证脚本。
 - `mcpp.toml`：包元数据和依赖声明。
 - `.clang-format`：仓库格式配置。
@@ -118,8 +118,10 @@ API 标识符、文件名、命令、协议值及真实终端输出保留原文�
 
 ## 测试要求
 
-测试各自提供 main，不使用外部测试框架。
-遵循 tests/test_*.cpp，每个文件生成一个可执行程序，成功返回零，失败返回非零。
+测试使用 `[dev-dependencies]` 中声明的最新 `mcpplibs.mtest`，由 `mcpp test` 构建和运行。
+遵循 tests/test_*.cpp，每个文件生成一个可执行程序，声明用例而不定义 `main`；
+mtest 入口由 mcpp 提供。相关检查组织为 `UTest` 用例，预期使用 `expect` 表达，
+失败消息通过 `operator<<` 附加。成功时程序没有失败用例并返回零。
 覆盖修改的行为与边界情况，再运行 `mcpp test`。
 HTTP 测试使用可控制响应的本地服务。
 冒烟测试检查编译与执行，未配置覆盖率阈值。

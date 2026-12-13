@@ -8,6 +8,9 @@
 
 import std;
 import mcr;
+import mcpplibs.mtest;
+
+using namespace mcpplibs::mtest;
 
 static_assert(!std::is_copy_constructible_v<mcr::Session> && !std::is_move_constructible_v<mcr::Session>);
 static_assert(std::is_copy_constructible_v<mcr::Response> && std::is_move_constructible_v<mcr::Response>);
@@ -711,7 +714,7 @@ namespace {
     }
 } // namespace
 
-auto main() -> int {
+auto mcr_test_main() -> int {
     if (curl_global_init(CURL_GLOBAL_DEFAULT) != CURLE_OK) {
         return 1;
     }
@@ -739,3 +742,10 @@ auto main() -> int {
     curl_global_cleanup();
     return passed ? 0 : 1;
 }
+
+UTest test_session{
+    "session",
+    [] {
+        expect(eq(mcr_test_main(), 0));
+    }
+};

@@ -55,12 +55,12 @@ Release 对同一引用串行执行且不取消正在发布的运行。
 
 每个测试任务检出触发事件对应的提交 SHA；PR 验证 GitHub 生成的合并提交。
 在标签引用上运行时检查标签与包版本一致。随后安装经过固定 SHA-256 校验和验证的
-mcpp 官方版本 `2026.10.19.1` 到运行器临时目录，保留安装包内置的 registry/bin/xlings，
+mcpp 官方版本 `2026.12.13.2` 到运行器临时目录，保留安装包内置的 registry/bin/xlings，
 并设置隔离的 MCPP_HOME（Windows 使用 xlings.exe）。随后安装并选择 `llvm@23.1.3`，
 依次执行 `mcpp build` 和 `mcpp test`。分支推送和 PR 只运行测试，不打包。
 库和测试启用 `-Wall -Wextra -Werror`。Linux 使用 `dev` 与 `sanitize` 两个独立矩阵任务，
 后者通过 `--profile sanitize` 启用 ASan/UBSan，报告内存泄漏并在未定义行为发生时失败。
-Linux 两个任务都要求本地 HTTPS 与双向 TLS 的成功标记。
+Linux 两个任务都要求 `ssl_options/https` 用例通过，确认本地 HTTPS 与双向 TLS 实际执行而不是跳过。
 Windows 和 Linux 的普通任务随后进入 `example/` 构建全部目标，
 根据清单定位完整的 bin 目录，用已配置的 Python 执行 `scripts/verify.py --bin-dir <目录>`，
 验证全部 46 个请求示例。sanitizer 任务不重复构建示例或上传归档。

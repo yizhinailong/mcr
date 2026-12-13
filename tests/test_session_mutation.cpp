@@ -8,6 +8,9 @@
 
 import std;
 import mcr;
+import mcpplibs.mtest;
+
+using namespace mcpplibs::mtest;
 
 namespace {
     using namespace std::chrono_literals;
@@ -121,7 +124,7 @@ namespace {
 /**
  * @brief Run callback and batch ownership mutation regressions against a local server.
  */
-auto main() -> int {
+auto mcr_test_main() -> int {
     if (curl_global_init(CURL_GLOBAL_DEFAULT) != CURLE_OK) {
         return 1;
     }
@@ -136,3 +139,10 @@ auto main() -> int {
     curl_global_cleanup();
     return passed ? 0 : 1;
 }
+
+UTest test_session_mutation{
+    "session_mutation",
+    [] {
+        expect(eq(mcr_test_main(), 0));
+    }
+};

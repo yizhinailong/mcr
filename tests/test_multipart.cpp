@@ -4,6 +4,9 @@
  */
 import std;
 import mcr;
+import mcpplibs.mtest;
+
+using namespace mcpplibs::mtest;
 
 static_assert(!std::is_default_constructible_v<mcr::Part>);
 static_assert(!std::is_default_constructible_v<mcr::Multipart>);
@@ -165,19 +168,24 @@ namespace {
 
 } // namespace
 
-int main() {
-    try {
-        bool passed{ check_text_and_numbers() };
-        passed &= check_file_fields();
-        passed &= check_buffer_fields();
-        passed &= check_multipart_collections();
-        if (!passed) {
-            return 1;
+UTest test_multipart{
+    "multipart",
+    [] {
+        try {
+            "text and numbers"_test = [] {
+                expect(check_text_and_numbers());
+            };
+            "file fields"_test = [] {
+                expect(check_file_fields());
+            };
+            "buffer fields"_test = [] {
+                expect(check_buffer_fields());
+            };
+            "multipart collections"_test = [] {
+                expect(check_multipart_collections());
+            };
+        } catch (std::exception const& error) {
+            expect(false) << error.what();
         }
-        std::println("test_multipart: ok");
-        return 0;
-    } catch (std::exception const& error) {
-        std::println("test_multipart: unexpected exception: {}", error.what());
-        return 1;
     }
-}
+};

@@ -4,9 +4,11 @@
  */
 import std;
 import mcr;
+import mcpplibs.mtest;
 
 using PlainResult = mcr::utils::AsyncWrapper<int>;
 using CancellableResult = mcr::utils::AsyncWrapper<int, true>;
+using namespace mcpplibs::mtest;
 
 static_assert(std::is_same_v<decltype(mcr::utils::AsyncWrapper{ std::future<int>{} }), PlainResult>);
 static_assert(std::is_same_v<decltype(mcr::utils::AsyncWrapper{ std::future<int>{}, std::shared_ptr<std::atomic_bool>{} }), CancellableResult>);
@@ -385,23 +387,45 @@ namespace {
 
 } // namespace
 
-int main() {
-    try {
-        check_future_operations<false>();
-        check_future_operations<true>();
-        check_result_types_and_exceptions<false>();
-        check_result_types_and_exceptions<true>();
-        check_plain_moves();
-        check_cancellation();
-        check_cancellable_moves();
-        check_concurrent_cancellation();
-        check_running_task_lifetime();
-        check_cancellation_during_wait();
-        check_thread_pool_results();
-    } catch (std::exception const& error) {
-        std::println("test_async_wrapper: {}", error.what());
-        return 1;
+UTest test_async_wrapper{
+    "async_wrapper",
+    [] {
+        try {
+            "plain future operations"_test = [] {
+                check_future_operations<false>();
+            };
+            "cancellable future operations"_test = [] {
+                check_future_operations<true>();
+            };
+            "plain result types and exceptions"_test = [] {
+                check_result_types_and_exceptions<false>();
+            };
+            "cancellable result types and exceptions"_test = [] {
+                check_result_types_and_exceptions<true>();
+            };
+            "plain moves"_test = [] {
+                check_plain_moves();
+            };
+            "cancellation"_test = [] {
+                check_cancellation();
+            };
+            "cancellable moves"_test = [] {
+                check_cancellable_moves();
+            };
+            "concurrent cancellation"_test = [] {
+                check_concurrent_cancellation();
+            };
+            "running task lifetime"_test = [] {
+                check_running_task_lifetime();
+            };
+            "cancellation during wait"_test = [] {
+                check_cancellation_during_wait();
+            };
+            "thread pool results"_test = [] {
+                check_thread_pool_results();
+            };
+        } catch (std::exception const& error) {
+            expect(false) << error.what();
+        }
     }
-    std::println("test_async_wrapper: ok");
-    return 0;
-}
+};

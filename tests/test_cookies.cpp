@@ -6,6 +6,9 @@
 
 import std;
 import mcr;
+import mcpplibs.mtest;
+
+using namespace mcpplibs::mtest;
 
 static_assert(mcr::EXPIRES_STRING_SIZE == 100);
 static_assert(std::is_same_v<decltype(std::declval<mcr::Cookie const&>().GetName()), std::string const&>);
@@ -196,25 +199,29 @@ namespace {
 
 } // namespace
 
-int main() {
-    if (curl_global_init(CURL_GLOBAL_DEFAULT) != CURLE_OK) {
-        std::println("test_cookies: curl global initialization failed");
-        return 1;
+UTest test_cookies{
+    "cookies",
+    [] {
+        if (curl_global_init(CURL_GLOBAL_DEFAULT) != CURLE_OK) {
+            expect(false) << "curl global initialization failed";
+            return;
+        }
+        try {
+            "metadata"_test = [] {
+                expect(check_metadata());
+            };
+            "expiration"_test = [] {
+                expect(check_expiration());
+            };
+            "collection"_test = [] {
+                expect(check_collection());
+            };
+            "encoding"_test = [] {
+                expect(check_encoding());
+            };
+        } catch (std::exception const& error) {
+            expect(false) << error.what();
+        }
+        curl_global_cleanup();
     }
-    bool passed{ true };
-    try {
-        passed &= check_metadata();
-        passed &= check_expiration();
-        passed &= check_collection();
-        passed &= check_encoding();
-    } catch (std::exception const& error) {
-        std::println("test_cookies: unexpected exception: {}", error.what());
-        passed = false;
-    }
-    curl_global_cleanup();
-    if (!passed) {
-        return 1;
-    }
-    std::println("test_cookies: ok");
-    return 0;
-}
+};

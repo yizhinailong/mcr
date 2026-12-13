@@ -4,6 +4,9 @@
  */
 import std;
 import mcr;
+import mcpplibs.mtest;
+
+using namespace mcpplibs::mtest;
 
 static_assert(std::is_same_v<mcr::Buffer::data_t, char const*>);
 static_assert(std::is_same_v<decltype(mcr::Buffer::data), char const*>);
@@ -108,13 +111,17 @@ namespace {
 
 } // namespace
 
-int main() {
-    bool passed{ check_borrowed_bytes() };
-    passed &= check_empty_and_reversed_ranges();
-    passed &= check_filename_and_copies();
-    if (!passed) {
-        return 1;
+UTest test_buffer{
+    "buffer",
+    [] {
+        "borrowed bytes"_test = [] {
+            expect(check_borrowed_bytes());
+        };
+        "empty and reversed ranges"_test = [] {
+            expect(check_empty_and_reversed_ranges());
+        };
+        "filename and copies"_test = [] {
+            expect(check_filename_and_copies());
+        };
     }
-    std::println("test_buffer: ok");
-    return 0;
-}
+};

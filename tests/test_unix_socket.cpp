@@ -12,6 +12,9 @@
 #endif
 import std;
 import mcr;
+import mcpplibs.mtest;
+
+using namespace mcpplibs::mtest;
 
 namespace {
     /**
@@ -130,7 +133,7 @@ namespace {
 /**
  * @brief Verify supported Unix transport or the precise unavailable-backend configuration error.
  */
-auto main() -> int {
+auto mcr_test_main() -> int {
     if (curl_global_init(CURL_GLOBAL_DEFAULT) != CURLE_OK) {
         return 1;
     }
@@ -165,3 +168,10 @@ auto main() -> int {
     curl_global_cleanup();
     return passed ? 0 : 1;
 }
+
+UTest test_unix_socket{
+    "unix_socket",
+    [] {
+        expect(eq(mcr_test_main(), 0));
+    }
+};

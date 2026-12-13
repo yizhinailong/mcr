@@ -4,6 +4,9 @@
  */
 import std;
 import mcr;
+import mcpplibs.mtest;
+
+using namespace mcpplibs::mtest;
 
 static_assert(std::is_final_v<mcr::BodyView>);
 static_assert(std::is_trivially_copyable_v<mcr::BodyView>);
@@ -110,12 +113,14 @@ namespace {
 
 } // namespace
 
-int main() {
-    bool passed{ check_strings_and_copies() };
-    passed &= check_buffers_and_empty_ranges();
-    if (!passed) {
-        return 1;
+UTest test_body_view{
+    "body_view",
+    [] {
+        "strings and copies"_test = [] {
+            expect(check_strings_and_copies());
+        };
+        "buffers and empty ranges"_test = [] {
+            expect(check_buffers_and_empty_ranges());
+        };
     }
-    std::println("test_body_view: ok");
-    return 0;
-}
+};

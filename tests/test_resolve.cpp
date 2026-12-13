@@ -4,6 +4,9 @@
  */
 import std;
 import mcr;
+import mcpplibs.mtest;
+
+using namespace mcpplibs::mtest;
 
 static_assert(!std::is_default_constructible_v<mcr::options::Resolve>);
 static_assert(std::is_same_v<decltype(mcr::options::Resolve::host), std::string>);
@@ -74,12 +77,14 @@ namespace {
 
 } // namespace
 
-int main() {
-    bool passed{ check_ports() };
-    passed &= check_ownership_and_updates();
-    if (!passed) {
-        return 1;
+UTest test_resolve{
+    "resolve",
+    [] {
+        "ports"_test = [] {
+            expect(check_ports());
+        };
+        "ownership and updates"_test = [] {
+            expect(check_ownership_and_updates());
+        };
     }
-    std::println("test_resolve: ok");
-    return 0;
-}
+};

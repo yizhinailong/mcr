@@ -4,9 +4,11 @@
  */
 import std;
 import mcr;
+import mcpplibs.mtest;
 
 using ProxyMap = std::map<std::string, std::string>;
 using ProxyList = std::initializer_list<ProxyMap::value_type>;
+using namespace mcpplibs::mtest;
 
 static_assert(std::is_default_constructible_v<mcr::options::Proxies>);
 static_assert(std::is_constructible_v<mcr::options::Proxies, ProxyMap const&>);
@@ -117,13 +119,17 @@ namespace {
 
 } // namespace
 
-int main() {
-    bool passed{ check_construction() };
-    passed &= check_lookup();
-    passed &= check_value_semantics();
-    if (!passed) {
-        return 1;
+UTest test_proxies{
+    "proxies",
+    [] {
+        "construction"_test = [] {
+            expect(check_construction());
+        };
+        "lookup"_test = [] {
+            expect(check_lookup());
+        };
+        "value semantics"_test = [] {
+            expect(check_value_semantics());
+        };
     }
-    std::println("test_proxies: ok");
-    return 0;
-}
+};

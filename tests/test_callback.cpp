@@ -6,9 +6,11 @@
 
 import std;
 import mcr;
+import mcpplibs.mtest;
 
 using InfoType = mcr::DebugCallback::InfoType;
 using Counter = mcr::CprPfArgT;
+using namespace mcpplibs::mtest;
 
 static_assert(std::is_same_v<decltype(mcr::ReadCallback::size), mcr::CprOffT>);
 static_assert(std::is_same_v<std::underlying_type_t<InfoType>, std::uint8_t>);
@@ -252,16 +254,26 @@ namespace {
 
 } // namespace
 
-int main() {
-    bool passed{ check_read() };
-    passed &= check_text<mcr::HeaderCallback>();
-    passed &= check_text<mcr::WriteCallback>();
-    passed &= check_progress();
-    passed &= check_debug();
-    passed &= check_cancellation();
-    if (!passed) {
-        return 1;
+UTest test_callback{
+    "callback",
+    [] {
+        "read"_test = [] {
+            expect(check_read());
+        };
+        "header text"_test = [] {
+            expect((check_text<mcr::HeaderCallback>()));
+        };
+        "write text"_test = [] {
+            expect((check_text<mcr::WriteCallback>()));
+        };
+        "progress"_test = [] {
+            expect(check_progress());
+        };
+        "debug"_test = [] {
+            expect(check_debug());
+        };
+        "cancellation"_test = [] {
+            expect(check_cancellation());
+        };
     }
-    std::println("test_callback: ok");
-    return 0;
-}
+};

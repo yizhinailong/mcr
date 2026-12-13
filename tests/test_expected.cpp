@@ -8,6 +8,9 @@
 
 import std;
 import mcr;
+import mcpplibs.mtest;
+
+using namespace mcpplibs::mtest;
 
 namespace {
     /**
@@ -78,7 +81,7 @@ namespace {
 /**
  * @brief Run integration checks and shut down both HTTP runtimes before curl cleanup.
  */
-int main() {
+int mcr_test_main() {
     if (curl_global_init(CURL_GLOBAL_DEFAULT) != CURLE_OK) {
         return 1;
     }
@@ -107,3 +110,10 @@ int main() {
     curl_global_cleanup();
     return passed ? 0 : 1;
 }
+
+UTest test_expected{
+    "expected",
+    [] {
+        expect(eq(mcr_test_main(), 0));
+    }
+};

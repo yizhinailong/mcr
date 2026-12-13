@@ -6,6 +6,9 @@
 
 import std;
 import mcr;
+import mcpplibs.mtest;
+
+using namespace mcpplibs::mtest;
 
 namespace {
 
@@ -26,7 +29,7 @@ namespace {
 
 } // namespace
 
-int main() {
+int mcr_test_main() {
     bool passed{ true };
 
     mcr::Error const default_error;
@@ -150,3 +153,10 @@ int main() {
     std::println("test_error: ok");
     return 0;
 }
+
+UTest test_error{
+    "error",
+    [] {
+        expect(eq(mcr_test_main(), 0));
+    }
+};

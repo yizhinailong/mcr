@@ -4,6 +4,9 @@
  */
 import std;
 import mcr;
+import mcpplibs.mtest;
+
+using namespace mcpplibs::mtest;
 
 static_assert(!std::is_default_constructible_v<mcr::options::Timeout>);
 static_assert(std::is_convertible_v<std::int32_t, mcr::options::Timeout>);
@@ -138,14 +141,20 @@ namespace {
 
 } // namespace
 
-int main() {
-    bool passed{ check_construction() };
-    passed &= check_connection_construction();
-    passed &= check_range<mcr::options::Timeout>();
-    passed &= check_range<mcr::options::ConnectTimeout>();
-    if (!passed) {
-        return 1;
+UTest test_timeout{
+    "timeout",
+    [] {
+        "construction"_test = [] {
+            expect(check_construction());
+        };
+        "connection construction"_test = [] {
+            expect(check_connection_construction());
+        };
+        "range timeout"_test = [] {
+            expect((check_range<mcr::options::Timeout>()));
+        };
+        "range connect timeout"_test = [] {
+            expect((check_range<mcr::options::ConnectTimeout>()));
+        };
     }
-    std::println("test_timeout: ok");
-    return 0;
-}
+};

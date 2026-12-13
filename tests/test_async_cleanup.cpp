@@ -4,11 +4,14 @@
  */
 import std;
 import mcr;
+import mcpplibs.mtest;
+
+using namespace mcpplibs::mtest;
 
 /**
  * @brief Verify permanent cleanup from an async worker does not terminate or join itself.
  */
-auto main() -> int {
+auto mcr_test_main() -> int {
     using namespace std::chrono_literals;
     try {
         mcr::Async::Startup(2, 2).value();
@@ -40,3 +43,10 @@ auto main() -> int {
     }
     return 0;
 }
+
+UTest test_async_cleanup{
+    "async_cleanup",
+    [] {
+        expect(eq(mcr_test_main(), 0));
+    }
+};

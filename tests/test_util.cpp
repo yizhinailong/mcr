@@ -6,6 +6,9 @@
 
 import std;
 import mcr;
+import mcpplibs.mtest;
+
+using namespace mcpplibs::mtest;
 
 namespace {
 
@@ -304,28 +307,38 @@ namespace {
 
 } // namespace
 
-int main() {
-    if (curl_global_init(CURL_GLOBAL_DEFAULT) != CURLE_OK) {
-        std::println("test_util: curl global initialization failed");
-        return 1;
+UTest test_util{
+    "util",
+    [] {
+        if (curl_global_init(CURL_GLOBAL_DEFAULT) != CURLE_OK) {
+            expect(false) << "curl global initialization failed";
+            return;
+        }
+        try {
+            "headers"_test = [] {
+                expect(check_headers());
+            };
+            "text helpers"_test = [] {
+                expect(check_text_helpers());
+            };
+            "cookies"_test = [] {
+                expect(check_cookies());
+            };
+            "callbacks"_test = [] {
+                expect(check_callbacks());
+            };
+            "sse"_test = [] {
+                expect(check_sse());
+            };
+            "file"_test = [] {
+                expect(check_file());
+            };
+            "url"_test = [] {
+                expect(check_url());
+            };
+        } catch (std::exception const& error) {
+            expect(false) << error.what();
+        }
+        curl_global_cleanup();
     }
-    bool passed{ true };
-    try {
-        passed &= check_headers();
-        passed &= check_text_helpers();
-        passed &= check_cookies();
-        passed &= check_callbacks();
-        passed &= check_sse();
-        passed &= check_file();
-        passed &= check_url();
-    } catch (std::exception const& error) {
-        std::println("test_util: unexpected exception: {}", error.what());
-        passed = false;
-    }
-    curl_global_cleanup();
-    if (!passed) {
-        return 1;
-    }
-    std::println("test_util: ok");
-    return 0;
-}
+};

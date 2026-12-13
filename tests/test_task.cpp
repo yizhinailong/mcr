@@ -4,6 +4,9 @@
  */
 import std;
 import mcr;
+import mcpplibs.mtest;
+
+using namespace mcpplibs::mtest;
 
 namespace {
     auto require(bool value, std::string_view message) -> void {
@@ -98,7 +101,7 @@ namespace {
     }
 } // namespace
 
-int main() {
+int mcr_test_main() {
     try {
         static_assert(!std::is_copy_constructible_v<mcr::Task<int>>);
         static_assert(std::is_nothrow_move_constructible_v<mcr::Task<int>>);
@@ -160,3 +163,10 @@ int main() {
         return 1;
     }
 }
+
+UTest test_task{
+    "task",
+    [] {
+        expect(eq(mcr_test_main(), 0));
+    }
+};

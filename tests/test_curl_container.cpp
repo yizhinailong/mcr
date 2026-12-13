@@ -6,9 +6,11 @@
 
 import std;
 import mcr;
+import mcpplibs.mtest;
 
 using Parameters = mcr::Parameters;
 using Pairs = mcr::Payload;
+using namespace mcpplibs::mtest;
 
 static_assert(std::derived_from<Parameters, mcr::curl::CurlContainer<mcr::Parameter>>);
 static_assert(!std::is_same_v<Parameters, mcr::curl::CurlContainer<mcr::Parameter>>);
@@ -237,7 +239,7 @@ namespace {
 
 } // namespace
 
-int main() {
+int mcr_test_main() {
     bool passed{ check_without_curl() };
     passed &= check_payload_ranges();
     if (curl_global_init(CURL_GLOBAL_DEFAULT) != CURLE_OK) {
@@ -263,3 +265,10 @@ int main() {
     std::println("test_curl_container: ok");
     return 0;
 }
+
+UTest test_curl_container{
+    "curl_container",
+    [] {
+        expect(eq(mcr_test_main(), 0));
+    }
+};

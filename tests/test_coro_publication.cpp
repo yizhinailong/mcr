@@ -8,6 +8,9 @@
 
 import std;
 import mcr;
+import mcpplibs.mtest;
+
+using namespace mcpplibs::mtest;
 
 namespace {
     using namespace std::chrono_literals;
@@ -117,7 +120,7 @@ namespace {
 /**
  * @brief Run publication races and duplicate-handle regressions with bounded network timeouts.
  */
-auto main() -> int {
+auto mcr_test_main() -> int {
     if (curl_global_init(CURL_GLOBAL_DEFAULT) != CURLE_OK) {
         return 1;
     }
@@ -135,3 +138,10 @@ auto main() -> int {
     curl_global_cleanup();
     return result;
 }
+
+UTest test_coro_publication{
+    "coro_publication",
+    [] {
+        expect(eq(mcr_test_main(), 0));
+    }
+};

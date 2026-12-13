@@ -8,6 +8,9 @@
 
 import std;
 import mcr;
+import mcpplibs.mtest;
+
+using namespace mcpplibs::mtest;
 
 namespace {
     /**
@@ -89,7 +92,7 @@ namespace {
 /**
  * @brief Run Unicode filesystem integration checks against a local HTTP fixture.
  */
-auto main() -> int {
+auto mcr_test_main() -> int {
     if (curl_global_init(CURL_GLOBAL_DEFAULT) != CURLE_OK) {
         return 1;
     }
@@ -105,3 +108,10 @@ auto main() -> int {
     curl_global_cleanup();
     return result;
 }
+
+UTest test_utf8_paths{
+    "utf8_paths",
+    [] {
+        expect(eq(mcr_test_main(), 0));
+    }
+};

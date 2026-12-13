@@ -6,6 +6,9 @@
 
 import std;
 import mcr;
+import mcpplibs.mtest;
+
+using namespace mcpplibs::mtest;
 
 static_assert(std::is_same_v<mcr::CprOffT, curl_off_t>);
 static_assert(std::is_same_v<mcr::CprPfArgT, mcr::CprOffT>);
@@ -247,13 +250,17 @@ namespace {
 
 } // namespace
 
-int main() {
-    bool passed{ check_construction() };
-    passed &= check_operators();
-    passed &= check_headers();
-    if (!passed) {
-        return 1;
+UTest test_types{
+    "types",
+    [] {
+        "construction"_test = [] {
+            expect(check_construction());
+        };
+        "operators"_test = [] {
+            expect(check_operators());
+        };
+        "headers"_test = [] {
+            expect(check_headers());
+        };
     }
-    std::println("test_types: ok");
-    return 0;
-}
+};

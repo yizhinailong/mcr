@@ -4,6 +4,9 @@
  */
 import std;
 import mcr;
+import mcpplibs.mtest;
+
+using namespace mcpplibs::mtest;
 
 static_assert(!std::is_default_constructible_v<mcr::options::Bearer>);
 static_assert(std::is_convertible_v<std::string_view, mcr::options::Bearer>);
@@ -108,13 +111,17 @@ namespace {
 
 } // namespace
 
-int main() {
-    bool passed{ check_construction() };
-    passed &= check_ownership();
-    passed &= check_polymorphism();
-    if (!passed) {
-        return 1;
+UTest test_bearer{
+    "bearer",
+    [] {
+        "construction"_test = [] {
+            expect(check_construction());
+        };
+        "ownership"_test = [] {
+            expect(check_ownership());
+        };
+        "polymorphism"_test = [] {
+            expect(check_polymorphism());
+        };
     }
-    std::println("test_bearer: ok");
-    return 0;
-}
+};

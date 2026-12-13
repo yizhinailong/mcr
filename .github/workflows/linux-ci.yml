@@ -59,8 +59,8 @@ jobs:
 
       - name: Install mcpp
         run: |
-          mcpp_version='2026.10.19.1'
-          mcpp_sha256='b9b83298c243a024bf9720f303d4d542958d7d8d9aea604d996039af2546c8a8'
+          mcpp_version='2026.12.13.2'
+          mcpp_sha256='1f9be80951bc6c9820ae08a600825c56f81327050fd4ded6f718cc680fb02c31'
           archive_name="mcpp-$mcpp_version-linux-x86_64"
           archive_path="$RUNNER_TEMP/$archive_name.tar.gz"
           install_root="$RUNNER_TEMP/$archive_name"
@@ -96,8 +96,8 @@ jobs:
       - name: Test
         run: |
           set -o pipefail
-          mcpp test --profile ${{ matrix.profile }} --timeout 90 | tee "$RUNNER_TEMP/mcr-tests.log"
-          grep -F 'test_ssl_options: verified HTTPS and mutual TLS file/blob paths' "$RUNNER_TEMP/mcr-tests.log"
+          mcpp --no-color test --profile ${{ matrix.profile }} --timeout 90 | tee "$RUNNER_TEMP/mcr-tests.log"
+          grep -F 'ok   ssl_options/https' "$RUNNER_TEMP/mcr-tests.log"
 
       - name: Build request examples
         if: matrix.profile == 'dev'

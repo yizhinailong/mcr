@@ -4,6 +4,9 @@
  */
 import std;
 import mcr;
+import mcpplibs.mtest;
+
+using namespace mcpplibs::mtest;
 
 static_assert(std::derived_from<mcr::options::Interface, mcr::StringHolder<mcr::options::Interface>>);
 static_assert(std::is_convertible_v<std::string, mcr::options::Interface>);
@@ -82,12 +85,14 @@ namespace {
 
 } // namespace
 
-int main() {
-    bool passed{ check_construction() };
-    passed &= check_operations();
-    if (!passed) {
-        return 1;
+UTest test_interface{
+    "interface",
+    [] {
+        "construction"_test = [] {
+            expect(check_construction());
+        };
+        "operations"_test = [] {
+            expect(check_operations());
+        };
     }
-    std::println("test_interface: ok");
-    return 0;
-}
+};

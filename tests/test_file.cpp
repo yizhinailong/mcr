@@ -4,6 +4,9 @@
  */
 import std;
 import mcr;
+import mcpplibs.mtest;
+
+using namespace mcpplibs::mtest;
 
 static_assert(std::is_same_v<decltype(mcr::File::filepath), std::string>);
 static_assert(std::is_same_v<decltype(mcr::File::overriden_filename), std::string>);
@@ -136,13 +139,17 @@ namespace {
 
 } // namespace
 
-int main() {
-    bool passed{ check_file() };
-    passed &= check_construction_and_iteration();
-    passed &= check_mutation_and_assignment();
-    if (!passed) {
-        return 1;
+UTest test_file{
+    "file",
+    [] {
+        "file"_test = [] {
+            expect(check_file());
+        };
+        "construction and iteration"_test = [] {
+            expect(check_construction_and_iteration());
+        };
+        "mutation and assignment"_test = [] {
+            expect(check_mutation_and_assignment());
+        };
     }
-    std::println("test_file: ok");
-    return 0;
-}
+};

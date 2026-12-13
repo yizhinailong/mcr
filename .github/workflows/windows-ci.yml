@@ -58,8 +58,8 @@ jobs:
       - name: Install mcpp
         run: |
           $ErrorActionPreference = 'Stop'
-          $mcppVersion = '2026.10.19.1'
-          $mcppSha256 = 'b7244adcdc0661d003d15ad6c478516857af71704dab664aa6b4c747517a3b3b'
+          $mcppVersion = '2026.12.13.2'
+          $mcppSha256 = '8ad719ebb3c3fd3c0b825bdc4d63f0c9989c0e4ef92e026522dc14138da3fdff'
           $archiveName = "mcpp-$mcppVersion-windows-x86_64"
           $archivePath = Join-Path $env:RUNNER_TEMP "$archiveName.zip"
           $installRoot = Join-Path $env:RUNNER_TEMP $archiveName

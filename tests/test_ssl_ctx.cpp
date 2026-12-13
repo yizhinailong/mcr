@@ -13,6 +13,9 @@
 #endif
 import std;
 import mcr;
+import mcpplibs.mtest;
+
+using namespace mcpplibs::mtest;
 
 namespace {
     /**
@@ -94,7 +97,7 @@ namespace {
 #endif
 } // namespace
 
-auto main() -> int {
+auto mcr_test_main() -> int {
     static_assert(noexcept(mcr::curl::sslctx_function_load_ca_cert_from_buffer(nullptr, nullptr, nullptr)));
 #ifdef MCR_SSL_CTX_OPENSSL
     ERR_raise(ERR_LIB_USER, 1);
@@ -116,3 +119,10 @@ auto main() -> int {
     }
     return passed ? 0 : 1;
 }
+
+UTest test_ssl_ctx{
+    "ssl_ctx",
+    [] {
+        expect(eq(mcr_test_main(), 0));
+    }
+};

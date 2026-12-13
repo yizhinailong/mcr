@@ -4,6 +4,9 @@
  */
 import std;
 import mcr;
+import mcpplibs.mtest;
+
+using namespace mcpplibs::mtest;
 
 static_assert(!std::is_same_v<mcr::options::LocalPort, mcr::options::LocalPortRange>);
 
@@ -45,12 +48,14 @@ namespace {
 
 } // namespace
 
-int main() {
-    bool passed{ check_option<mcr::options::LocalPort>("LocalPort") };
-    passed &= check_option<mcr::options::LocalPortRange>("LocalPortRange");
-    if (!passed) {
-        return 1;
+UTest test_local_port{
+    "local_port",
+    [] {
+        "local port"_test = [] {
+            expect((check_option<mcr::options::LocalPort>("LocalPort")));
+        };
+        "local port range"_test = [] {
+            expect((check_option<mcr::options::LocalPortRange>("LocalPortRange")));
+        };
     }
-    std::println("test_local_port: ok");
-    return 0;
-}
+};

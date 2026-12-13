@@ -4,6 +4,9 @@
  */
 import std;
 import mcr;
+import mcpplibs.mtest;
+
+using namespace mcpplibs::mtest;
 
 static_assert(std::is_same_v<decltype(mcr::status::HTTP_OK), long const>);
 static_assert(mcr::status::is_informational(mcr::status::HTTP_EARLY_HINTS));
@@ -12,7 +15,7 @@ static_assert(mcr::status::is_redirect(mcr::status::HTTP_PERMANENT_REDIRECT));
 static_assert(mcr::status::is_client_error(mcr::status::HTTP_IM_A_TEAPOT));
 static_assert(mcr::status::is_server_error(mcr::status::HTTP_NETWORK_AUTHENTICATION_REQUIRED));
 
-int main() {
+int mcr_test_main() {
     /**
      * @brief A boundary code and its expected response class.
      */
@@ -59,3 +62,10 @@ int main() {
     std::println("test_status_code: ok");
     return 0;
 }
+
+UTest test_status_code{
+    "status_code",
+    [] {
+        expect(eq(mcr_test_main(), 0));
+    }
+};

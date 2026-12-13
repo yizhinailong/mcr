@@ -4,6 +4,9 @@
  */
 import std;
 import mcr;
+import mcpplibs.mtest;
+
+using namespace mcpplibs::mtest;
 
 namespace {
     thread_local std::ptrdiff_t g_fail_after{ -1 }; ///< Allocations remaining before one failure on the submitting thread.
@@ -159,7 +162,7 @@ namespace {
  * @brief Exercise each allocation in a batch until the failure index exceeds its allocation count.
  * @return Zero when ownership, cancellation, and recovery checks pass.
  */
-int main() {
+int mcr_test_main() {
     try {
         auto pool = std::make_unique<mcr::utils::ThreadPool>(2, 2);
         pool->Start();
@@ -182,3 +185,10 @@ int main() {
         return 1;
     }
 }
+
+UTest test_threadpool_allocation{
+    "threadpool_allocation",
+    [] {
+        expect(eq(mcr_test_main(), 0));
+    }
+};

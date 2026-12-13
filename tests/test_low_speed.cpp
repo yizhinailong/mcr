@@ -4,6 +4,9 @@
  */
 import std;
 import mcr;
+import mcpplibs.mtest;
+
+using namespace mcpplibs::mtest;
 
 static_assert(std::is_same_v<decltype(mcr::options::LowSpeed::limit), std::int32_t>);
 static_assert(std::is_same_v<decltype(mcr::options::LowSpeed::time), std::chrono::seconds>);
@@ -15,7 +18,7 @@ static_assert(!std::is_constructible_v<mcr::options::LowSpeed, std::int32_t, std
 static_assert(std::is_constructible_v<mcr::options::LowSpeed, std::int32_t, std::chrono::seconds>);
 static_assert(std::is_constructible_v<mcr::options::LowSpeed, std::int32_t, std::chrono::minutes>);
 
-int main() {
+int mcr_test_main() {
     using namespace std::chrono_literals;
     using Seconds = std::chrono::seconds;
 
@@ -65,3 +68,10 @@ int main() {
     std::println("test_low_speed: ok");
     return 0;
 }
+
+UTest test_low_speed{
+    "low_speed",
+    [] {
+        expect(eq(mcr_test_main(), 0));
+    }
+};

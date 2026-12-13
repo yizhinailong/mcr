@@ -4,6 +4,9 @@
  */
 import std;
 import mcr;
+import mcpplibs.mtest;
+
+using namespace mcpplibs::mtest;
 
 static_assert(std::is_same_v<decltype(mcr::options::Range::resume_from), std::int64_t>);
 static_assert(std::is_same_v<decltype(mcr::options::Range::finish_at), std::int64_t>);
@@ -128,12 +131,14 @@ namespace {
 
 } // namespace
 
-int main() {
-    bool passed{ check_single_range() };
-    passed &= check_multi_range();
-    if (!passed) {
-        return 1;
+UTest test_range{
+    "range",
+    [] {
+        "single range"_test = [] {
+            expect(check_single_range());
+        };
+        "multi range"_test = [] {
+            expect(check_multi_range());
+        };
     }
-    std::println("test_range: ok");
-    return 0;
-}
+};

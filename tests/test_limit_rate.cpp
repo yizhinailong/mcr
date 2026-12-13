@@ -4,13 +4,16 @@
  */
 import std;
 import mcr;
+import mcpplibs.mtest;
+
+using namespace mcpplibs::mtest;
 
 static_assert(!std::is_default_constructible_v<mcr::options::LimitRate>);
 static_assert(!std::is_constructible_v<mcr::options::LimitRate, int>);
 static_assert(std::is_same_v<decltype(mcr::options::LimitRate::downrate), std::int64_t>);
 static_assert(std::is_same_v<decltype(mcr::options::LimitRate::uprate), std::int64_t>);
 
-int main() {
+int mcr_test_main() {
     using Rate = decltype(mcr::options::LimitRate::downrate);
     static_assert(std::signed_integral<Rate>);
     static_assert(std::is_same_v<Rate, decltype(mcr::options::LimitRate::uprate)>);
@@ -53,3 +56,10 @@ int main() {
     std::println("test_limit_rate: ok");
     return 0;
 }
+
+UTest test_limit_rate{
+    "limit_rate",
+    [] {
+        expect(eq(mcr_test_main(), 0));
+    }
+};

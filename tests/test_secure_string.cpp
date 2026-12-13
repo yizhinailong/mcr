@@ -4,6 +4,9 @@
  */
 import std;
 import mcr;
+import mcpplibs.mtest;
+
+using namespace mcpplibs::mtest;
 
 namespace {
 
@@ -256,19 +259,33 @@ namespace {
 
 } // namespace
 
-int main() {
-    try {
-        check_allocator_compatibility();
-        check_raw_wipe<char>();
-        check_raw_wipe<std::uint32_t>();
-        check_destroyed_objects();
-        check_string_operations();
-        check_short_string_storage();
-        check_string_wipe();
-    } catch (std::exception const& error) {
-        std::println("test_secure_string: {}", error.what());
-        return 1;
+UTest test_secure_string{
+    "secure_string",
+    [] {
+        try {
+            "allocator compatibility"_test = [] {
+                check_allocator_compatibility();
+            };
+            "raw wipe char"_test = [] {
+                check_raw_wipe<char>();
+            };
+            "raw wipe uint32"_test = [] {
+                check_raw_wipe<std::uint32_t>();
+            };
+            "destroyed objects"_test = [] {
+                check_destroyed_objects();
+            };
+            "string operations"_test = [] {
+                check_string_operations();
+            };
+            "short string storage"_test = [] {
+                check_short_string_storage();
+            };
+            "string wipe"_test = [] {
+                check_string_wipe();
+            };
+        } catch (std::exception const& error) {
+            expect(false) << error.what();
+        }
     }
-    std::println("test_secure_string: ok");
-    return 0;
-}
+};

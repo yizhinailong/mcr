@@ -4,6 +4,9 @@
  */
 import std;
 import mcr;
+import mcpplibs.mtest;
+
+using namespace mcpplibs::mtest;
 
 namespace {
 
@@ -144,16 +147,24 @@ namespace {
 
 } // namespace
 
-int main() {
-    try {
-        check_concurrent_lifecycle();
-        check_failed_initialization();
-        check_early_shutdown();
-        check_private_destructor();
-    } catch (std::exception const& error) {
-        std::println("test_singleton: {}", error.what());
-        return 1;
+UTest test_singleton{
+    "singleton",
+    [] {
+        try {
+            "concurrent lifecycle"_test = [] {
+                check_concurrent_lifecycle();
+            };
+            "failed initialization"_test = [] {
+                check_failed_initialization();
+            };
+            "early shutdown"_test = [] {
+                check_early_shutdown();
+            };
+            "private destructor"_test = [] {
+                check_private_destructor();
+            };
+        } catch (std::exception const& error) {
+            expect(false) << error.what();
+        }
     }
-    std::println("test_singleton: ok");
-    return 0;
-}
+};

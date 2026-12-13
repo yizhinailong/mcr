@@ -4,6 +4,9 @@
  */
 import std;
 import mcr;
+import mcpplibs.mtest;
+
+using namespace mcpplibs::mtest;
 
 static_assert(std::is_convertible_v<std::initializer_list<std::string>, mcr::CertInfo>);
 static_assert(std::is_copy_constructible_v<mcr::CertInfo>);
@@ -94,13 +97,17 @@ namespace {
 
 } // namespace
 
-int main() {
-    bool passed{ check_construction_and_iteration() };
-    passed &= check_append_and_remove();
-    passed &= check_copy_move_and_chain();
-    if (!passed) {
-        return 1;
+UTest test_cert_info{
+    "cert_info",
+    [] {
+        "construction and iteration"_test = [] {
+            expect(check_construction_and_iteration());
+        };
+        "append and remove"_test = [] {
+            expect(check_append_and_remove());
+        };
+        "copy move and chain"_test = [] {
+            expect(check_copy_move_and_chain());
+        };
     }
-    std::println("test_cert_info: ok");
-    return 0;
-}
+};

@@ -6,6 +6,9 @@
 
 import std;
 import mcr;
+import mcpplibs.mtest;
+
+using namespace mcpplibs::mtest;
 
 namespace {
     /**
@@ -32,7 +35,7 @@ namespace {
 /**
  * @brief Use every runtime under nested guards, then check final cleanup is permanent.
  */
-auto main() -> int {
+auto mcr_test_main() -> int {
     try {
         mcr::test::HttpServer server;
         {
@@ -73,3 +76,10 @@ auto main() -> int {
     }
     return 0;
 }
+
+UTest test_global_init{
+    "global_init",
+    [] {
+        expect(eq(mcr_test_main(), 0));
+    }
+};

@@ -4,6 +4,9 @@
  */
 import std;
 import mcr;
+import mcpplibs.mtest;
+
+using namespace mcpplibs::mtest;
 
 static_assert(!std::is_copy_constructible_v<mcr::utils::ThreadPool>);
 static_assert(!std::is_move_constructible_v<mcr::utils::ThreadPool>);
@@ -291,19 +294,33 @@ namespace {
     }
 } // namespace
 
-int main() {
-    try {
-        check_configuration();
-        check_tasks();
-        check_pause_and_wait();
-        check_growth_and_retirement();
-        check_concurrent_submit();
-        check_stop_and_restart();
-        check_self_destruction();
-    } catch (std::exception const& error) {
-        std::println("test_threadpool: {}", error.what());
-        return 1;
+UTest test_threadpool{
+    "threadpool",
+    [] {
+        try {
+            "configuration"_test = [] {
+                check_configuration();
+            };
+            "tasks"_test = [] {
+                check_tasks();
+            };
+            "pause and wait"_test = [] {
+                check_pause_and_wait();
+            };
+            "growth and retirement"_test = [] {
+                check_growth_and_retirement();
+            };
+            "concurrent submit"_test = [] {
+                check_concurrent_submit();
+            };
+            "stop and restart"_test = [] {
+                check_stop_and_restart();
+            };
+            "self destruction"_test = [] {
+                check_self_destruction();
+            };
+        } catch (std::exception const& error) {
+            expect(false) << error.what();
+        }
     }
-    std::println("test_threadpool: ok");
-    return 0;
-}
+};

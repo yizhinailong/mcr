@@ -7,6 +7,9 @@
 #include "fixtures/http_server.hpp"
 import std;
 import mcr;
+import mcpplibs.mtest;
+
+using namespace mcpplibs::mtest;
 
 namespace {
     /**
@@ -38,7 +41,7 @@ namespace {
 /**
  * @brief Construct sockets before curl initialization, then exercise paired and unmatched requests.
  */
-auto main() -> int {
+auto mcr_test_main() -> int {
     try {
         mcr::test::HttpServer server;
         if (curl_global_init(CURL_GLOBAL_DEFAULT) != CURLE_OK) {
@@ -67,3 +70,10 @@ auto main() -> int {
         return 1;
     }
 }
+
+UTest test_fixture{
+    "fixture",
+    [] {
+        expect(eq(mcr_test_main(), 0));
+    }
+};

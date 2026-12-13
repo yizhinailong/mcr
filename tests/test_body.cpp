@@ -4,6 +4,9 @@
  */
 import std;
 import mcr;
+import mcpplibs.mtest;
+
+using namespace mcpplibs::mtest;
 
 static_assert(std::derived_from<mcr::Body, mcr::StringHolder<mcr::Body>>);
 static_assert(std::is_convertible_v<std::string, mcr::Body>);
@@ -147,18 +150,21 @@ namespace {
 
 } // namespace
 
-int main() {
-    try {
-        bool passed{ check_text_and_operations() };
-        passed &= check_buffer_ownership();
-        passed &= check_file_ownership_and_errors();
-        if (!passed) {
-            return 1;
+UTest test_body{
+    "body",
+    [] {
+        try {
+            "text and operations"_test = [] {
+                expect(check_text_and_operations());
+            };
+            "buffer ownership"_test = [] {
+                expect(check_buffer_ownership());
+            };
+            "file ownership and errors"_test = [] {
+                expect(check_file_ownership_and_errors());
+            };
+        } catch (std::exception const& error) {
+            expect(false) << error.what();
         }
-        std::println("test_body: ok");
-        return 0;
-    } catch (std::exception const& error) {
-        std::println("test_body: unexpected exception: {}", error.what());
-        return 1;
     }
-}
+};

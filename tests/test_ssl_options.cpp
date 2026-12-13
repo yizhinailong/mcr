@@ -18,6 +18,9 @@
 #include <curl/curl.h>
 import std;
 import mcr;
+import mcpplibs.mtest;
+
+using namespace mcpplibs::mtest;
 
 namespace {
     using namespace std::chrono_literals;
@@ -288,11 +291,21 @@ namespace {
         auto Path(std::string_view name) const -> std::filesystem::path { return directory.path / name; }
     };
 
-    auto check_https() -> bool {
+    /**
+     * @brief What the local HTTPS fixture could verify on this host.
+     */
+    enum class HttpsOutcome {
+        verified,    ///< HTTPS and mutual TLS file/blob paths were verified.
+        unavailable, ///< The fixture command is missing.
+        limited,     ///< The TLS backend rejects the generated client key.
+        failed       ///< At least one HTTPS expectation failed.
+    };
+
+    auto check_https() -> HttpsOutcome {
         HttpsFixture fixture;
         if (!fixture.available) {
             std::println("test_ssl_options: SKIP HTTPS checks: pwsh is not installed.");
-            return true;
+            return HttpsOutcome::unavailable;
         }
         auto const* version{ curl_version_info(CURLVERSION_NOW) };
         std::println("test_ssl_options: TLS backend {}", version->ssl_version ? version->ssl_version : "none");
@@ -392,24 +405,35 @@ namespace {
         passed &= check(trusted.status_code == 200 && !trusted.GetCertInfos().empty(), "earlier certificate snapshots must survive later failed handshakes");
         if (!passed) {
             std::println("test_ssl_options: fixture log: {}", read_file(fixture.Path("server.log")));
-        } else if (!limited) {
-            std::println("test_ssl_options: verified HTTPS and mutual TLS file/blob paths");
+            return HttpsOutcome::failed;
         }
-        return passed;
+        if (limited) {
+            return HttpsOutcome::limited;
+        }
+        std::println("test_ssl_options: verified HTTPS and mutual TLS file/blob paths");
+        return HttpsOutcome::verified;
     }
 } // namespace
 
-auto main() -> int {
-    if (curl_global_init(CURL_GLOBAL_DEFAULT) != CURLE_OK) {
-        return 1;
+UTest test_ssl_options{
+    "ssl_options",
+    [] {
+        if (curl_global_init(CURL_GLOBAL_DEFAULT) != CURLE_OK) {
+            fail("curl global initialization failed");
+        }
+        "options"_test = [] {
+            expect(check_options());
+        };
+        "https"_test = [] {
+            auto const outcome{ check_https() };
+            if (outcome == HttpsOutcome::unavailable) {
+                skip("pwsh is not installed");
+            } else if (outcome == HttpsOutcome::limited) {
+                skip("the TLS backend rejects the generated client key");
+            } else if (outcome == HttpsOutcome::failed) {
+                fail("HTTPS checks failed");
+            }
+        };
+        curl_global_cleanup();
     }
-    bool passed{ true };
-    try {
-        passed &= check_options();
-        passed &= check_https();
-    } catch (std::exception const& error) {
-        passed = check(false, error.what());
-    }
-    curl_global_cleanup();
-    return passed ? 0 : 1;
-}
+};

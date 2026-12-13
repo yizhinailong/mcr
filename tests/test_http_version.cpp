@@ -4,8 +4,10 @@
  */
 import std;
 import mcr;
+import mcpplibs.mtest;
 
 using Code = mcr::options::HttpVersionCode;
+using namespace mcpplibs::mtest;
 
 static_assert(std::is_same_v<std::underlying_type_t<Code>, std::uint8_t>);
 static_assert(std::is_same_v<decltype(mcr::options::HttpVersion::code), Code>);
@@ -43,7 +45,7 @@ namespace {
 
 } // namespace
 
-int main() {
+int mcr_test_main() {
     for (auto const code : CODES) {
         mcr::options::HttpVersion original{ code };
         mcr::options::HttpVersion copied{ original };
@@ -66,3 +68,10 @@ int main() {
     std::println("test_http_version: ok");
     return 0;
 }
+
+UTest test_http_version{
+    "http_version",
+    [] {
+        expect(eq(mcr_test_main(), 0));
+    }
+};

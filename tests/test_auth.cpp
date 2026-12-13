@@ -4,8 +4,10 @@
  */
 import std;
 import mcr;
+import mcpplibs.mtest;
 
 using Mode = mcr::options::AuthMode;
+using namespace mcpplibs::mtest;
 
 static_assert(std::is_same_v<std::underlying_type_t<Mode>, std::uint8_t>);
 static_assert(!std::is_default_constructible_v<mcr::options::Authentication>);
@@ -107,12 +109,14 @@ namespace {
 
 } // namespace
 
-int main() {
-    bool passed{ check_construction() };
-    passed &= check_ownership();
-    if (!passed) {
-        return 1;
+UTest test_auth{
+    "auth",
+    [] {
+        "construction"_test = [] {
+            expect(check_construction());
+        };
+        "ownership"_test = [] {
+            expect(check_ownership());
+        };
     }
-    std::println("test_auth: ok");
-    return 0;
-}
+};

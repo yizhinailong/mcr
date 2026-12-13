@@ -4,6 +4,9 @@
  */
 import std;
 import mcr;
+import mcpplibs.mtest;
+
+using namespace mcpplibs::mtest;
 
 static_assert(std::is_same_v<decltype(mcr::ServerSentEvent::id), std::optional<std::string>>);
 static_assert(std::is_same_v<decltype(mcr::ServerSentEvent::retry), std::optional<std::size_t>>);
@@ -204,15 +207,23 @@ namespace {
 
 } // namespace
 
-int main() {
-    bool passed{ check_fields() };
-    passed &= check_chunk_boundaries();
-    passed &= check_retry();
-    passed &= check_control_flow();
-    passed &= check_callback_adapter();
-    if (!passed) {
-        return 1;
+UTest test_sse{
+    "sse",
+    [] {
+        "fields"_test = [] {
+            expect(check_fields());
+        };
+        "chunk boundaries"_test = [] {
+            expect(check_chunk_boundaries());
+        };
+        "retry"_test = [] {
+            expect(check_retry());
+        };
+        "control flow"_test = [] {
+            expect(check_control_flow());
+        };
+        "callback adapter"_test = [] {
+            expect(check_callback_adapter());
+        };
     }
-    std::println("test_sse: ok");
-    return 0;
-}
+};

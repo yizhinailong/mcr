@@ -5,12 +5,15 @@
 #include <curl/curlver.h>
 import std;
 import mcr;
+import mcpplibs.mtest;
+
+using namespace mcpplibs::mtest;
 
 static_assert(mcr::VERSION_NUM == (mcr::VERSION_MAJOR << 16 | mcr::VERSION_MINOR << 8 | mcr::VERSION_PATCH));
 static_assert(mcr::CURL_VERSION_NUM == LIBCURL_VERSION_NUM);
 static_assert(!mcr::VERSION.empty());
 
-auto main() -> int {
+auto mcr_test_main() -> int {
     auto const manifest{ std::filesystem::path{ __FILE__ }.parent_path().parent_path() / "mcpp.toml" };
     std::ifstream input{ manifest };
     bool package{ false };
@@ -42,3 +45,10 @@ auto main() -> int {
     std::println("test_version: could not find the package version");
     return 1;
 }
+
+UTest test_version{
+    "version",
+    [] {
+        expect(eq(mcr_test_main(), 0));
+    }
+};

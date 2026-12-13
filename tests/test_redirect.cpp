@@ -8,8 +8,10 @@
 
 import std;
 import mcr;
+import mcpplibs.mtest;
 
 using Flags = mcr::options::PostRedirectFlags;
+using namespace mcpplibs::mtest;
 
 static_assert(std::is_same_v<std::underlying_type_t<Flags>, std::uint8_t>);
 static_assert(std::is_same_v<decltype(mcr::options::Redirect::maximum), long>);
@@ -161,7 +163,7 @@ namespace {
     }
 } // namespace
 
-int main() {
+int mcr_test_main() {
     if (curl_global_init(CURL_GLOBAL_DEFAULT) != CURLE_OK) {
         return 1;
     }
@@ -182,3 +184,10 @@ int main() {
     std::println("test_redirect: ok");
     return 0;
 }
+
+UTest test_redirect{
+    "redirect",
+    [] {
+        expect(eq(mcr_test_main(), 0));
+    }
+};

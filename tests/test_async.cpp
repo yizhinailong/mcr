@@ -4,6 +4,9 @@
  */
 import std;
 import mcr;
+import mcpplibs.mtest;
+
+using namespace mcpplibs::mtest;
 
 static_assert(std::is_base_of_v<mcr::utils::ThreadPool, mcr::GlobalThreadPool>);
 static_assert(std::is_base_of_v<mcr::utils::Singleton<mcr::GlobalThreadPool>, mcr::GlobalThreadPool>);
@@ -209,20 +212,30 @@ namespace {
 
 } // namespace
 
-int main() {
-    try {
-        check_startup();
-        check_results();
-        check_concurrent_submission();
-        check_cancellation();
-        check_cleanup();
-    } catch (std::exception const& error) {
-        std::println("test_async: {}", error.what());
-        if (mcr::GlobalThreadPool::GetInstance()) {
-            mcr::Async::Cleanup();
+UTest test_async{
+    "async",
+    [] {
+        try {
+            "startup"_test = [] {
+                check_startup();
+            };
+            "results"_test = [] {
+                check_results();
+            };
+            "concurrent submission"_test = [] {
+                check_concurrent_submission();
+            };
+            "cancellation"_test = [] {
+                check_cancellation();
+            };
+            "cleanup"_test = [] {
+                check_cleanup();
+            };
+        } catch (std::exception const& error) {
+            expect(false) << error.what();
+            if (mcr::GlobalThreadPool::GetInstance()) {
+                mcr::Async::Cleanup();
+            }
         }
-        return 1;
     }
-    std::println("test_async: ok");
-    return 0;
-}
+};
