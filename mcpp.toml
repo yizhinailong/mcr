@@ -21,13 +21,13 @@ ldflags = ["-fsanitize=address,undefined"]
 curl = "8.21.0"
 
 [target.linux.dependencies.compat]
-openssl = "3.5.1"
+openssl = "3.5.9"
 
 [target.linux.build]
 defines = ["MCR_SSL_CTX_OPENSSL"]
 
 [target.macos.dependencies.compat]
-openssl = "3.5.1"
+openssl = "3.5.9"
 
 [target.macos.build]
 defines = ["MCR_SSL_CTX_OPENSSL"]

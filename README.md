@@ -15,7 +15,7 @@
 | 依赖 | 版本 | 用途 |
 | --- | --- | --- |
 | `compat.curl` | `8.21.0` | HTTP 传输 |
-| `compat.openssl` | `3.5.1` | Linux/macOS 的 OpenSSL 上下文支持 |
+| `compat.openssl` | `3.5.9` | Linux/macOS 的 OpenSSL 上下文支持 |
 
 Windows 配置使用 Schannel；Linux/macOS 配置启用 OpenSSL 上下文支持。自动化构建和测试目前覆盖 Windows 和 Linux，TLS 测试的环境要求及跳过条件见 [Session 文档](docs/session/session.md)。协议和 TLS 功能的实际可用性取决于所链接的 libcurl 及其后端。
 

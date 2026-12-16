@@ -281,7 +281,7 @@ curl_easy_setopt(handle, CURLOPT_SSL_CTX_DATA, ca_pem.data());
   分配失败返回 `CURLE_OUT_OF_MEMORY`。解析到坏证书时，尚未修改 trust store。
   OpenSSL 在添加阶段发生错误时可能已加入部分证书。
 - `mcr::curl::SSL_CTX_OPENSSL_ENABLED` 指示是否编译了 OpenSSL 上下文加载支持。
-  manifest 与当前 compat.curl 的后端一致：Linux/macOS 直接声明 OpenSSL 3.5.1
+  manifest 与当前 compat.curl 的后端一致：Linux/macOS 直接声明 OpenSSL 3.5.9
   依赖并定义 `MCR_SSL_CTX_OPENSSL`；Windows 使用 Schannel，入口返回
   `CURLE_NOT_BUILT_IN`。不支持的后端不会假装已经装载 CA。
 - 通用请求使用 `mcr::options::Ssl(mcr::options::ssl::CaBuffer{...})` 或 `mcr::options::ssl::CaInfoBlob`，由 curl 复制并管理 CA 数据，
